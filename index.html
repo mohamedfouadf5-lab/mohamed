@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IGPulse — Course Enrollment, QR Attendance &amp; Rubric Grading</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">IGPulse</div>
+          <div class="brand-sub">Course Studio &amp; QR</div>
+        </div>
+      </div>
+
+      <div class="role-card">
+        <span class="role-label">Account Role</span>
+        <div id="lockedRoleDisplay" style="font-weight:700;font-size:0.95rem;margin-top:4px;">Student</div>
+      </div>
+
+      <nav class="nav-list" id="sidebarNav"></nav>
+
+      <div class="sidebar-footer">
+        <div id="currentUserBadge" class="user-badge">Guest</div>
+        <div class="ai-status-pill" id="aiStatusPill" title="Configure Gemini AI Key">
+          <span class="status-dot" id="aiStatusDot"></span>
+          <span id="aiStatusText">Local Rubric Engine</span>
+        </div>
+        <button id="openSettingsBtn" class="btn btn-ghost btn-sm full-width" type="button">
+          AI &amp; Platform Settings
+        </button>
+        <button id="logoutBtn" class="btn btn-ghost btn-sm full-width" type="button">
+          Log Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="icon-btn mobile-only" type="button" aria-label="Toggle Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="pageTitle">IGPulse</h1>
+            <p class="page-subtitle" id="pageSubtitle">Track your pace. Ace your IGCSE.</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="globalSearchInput" placeholder="Search courses, exams, students..." aria-label="Search courses and submissions" />
+          </div>
+          <button id="themeToggleBtn" class="icon-btn" type="button" title="Toggle Dark/Light Theme" aria-label="Toggle Dark/Light Theme">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+          <button id="primaryActionBtn" class="btn btn-primary" type="button">
+            + New Course / Exam
+          </button>
+        </div>
+      </header>
+
+      <main class="content-area" id="mainContent"></main>
+    </div>
+  </div>
+
+  <!-- Auth Overlay (Login / Register) -->
+  <div class="modal-backdrop" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="authTitle">Welcome to IGPulse</h2>
+          <p class="muted" id="authSubtitle">Sign in or create an account to continue.</p>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="role-switch" style="margin-bottom: 16px;">
+          <button type="button" class="role-btn active" id="tabLoginBtn">Login</button>
+          <button type="button" class="role-btn" id="tabRegisterBtn">Register</button>
+        </div>
+        <div id="authErrorBox" class="alert-box danger hidden" style="margin-bottom:12px;"></div>
+        <form id="authForm">
+          <div class="form-group hidden" id="authNameGroup">
+            <label for="authName">Full Name</label>
+            <input type="text" id="authName" placeholder="e.g., Dr. Ahmed Hassan" />
+          </div>
+          <div class="form-group hidden" id="authRoleGroup">
+            <label for="authRole">Account Type</label>
+            <select id="authRole">
+              <option value="instructor">Instructor (Teacher)</option>
+              <option value="student">Student</option>
+              <option value="parent">Parent (Guardian)</option>
+            </select>
+          </div>
+          <div class="form-group hidden" id="authLinkedStudentGroup">
+            <label for="authLinkedStudentEmail">Linked Student Email</label>
+            <input type="email" id="authLinkedStudentEmail" placeholder="student@school.edu" />
+          </div>
+          <div class="form-group">
+            <label for="authEmail">Email Address</label>
+            <input type="email" id="authEmail" placeholder="you@school.edu" required />
+          </div>
+          <div class="form-group">
+            <label for="authPassword">Password</label>
+            <input type="password" id="authPassword" placeholder="••••••••" required minlength="6" />
+          </div>
+          <button type="submit" class="btn btn-primary full-width" id="authSubmitBtn">Sign In</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI & Settings Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="settingsTitle">AI Grading &amp; Platform Settings</h2>
+          <p class="muted">Connect Gemini AI for multimodal grading or use the built-in offline rubric engine.</p>
+        </div>
+        <button class="icon-btn" data-close-modal="settingsModal" type="button" aria-label="Close settings">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="geminiApiKeyInput">Gemini API Key (Optional — stored locally)</label>
+          <input type="password" id="geminiApiKeyInput" placeholder="AIza..." autocomplete="off" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="geminiModelSelect">AI Model</label>
+            <select id="geminiModelSelect">
+              <option value="gemini-4-hydrogen">gemini-4-hydrogen (Balanced &amp; Fast)</option>
+              <option value="gemini-4-carbon">gemini-4-carbon (Deep Academic Proofs)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (High Throughput)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="gradingStrictnessSelect">Grading Strictness</label>
+            <select id="gradingStrictnessSelect">
+              <option value="balanced">Balanced (Partial Credit)</option>
+              <option value="strict">Strict (Exact Steps)</option>
+              <option value="lenient">Supportive (Conceptual)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="studentNameInput">Student Profile Name</label>
+          <input type="text" id="studentNameInput" placeholder="e.g., Maya Lin" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="resetDemoDataBtn" type="button">Reset Sample Data</button>
+        <div class="spacer"></div>
+        <button class="btn btn-ghost" data-close-modal="settingsModal" type="button">Cancel</button>
+        <button class="btn btn-primary" id="saveSettingsBtn" type="button">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Course Enrollment Visa Checkout Modal -->
+  <div class="modal-backdrop hidden" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="checkoutTitle">Course Enrollment — Visa Checkout</h2>
+          <p class="muted" id="checkoutSubtitle">One-time course fee includes ALL videos, QR attendance, submissions &amp; live sessions.</p>
+        </div>
+        <button class="icon-btn" data-close-modal="checkoutModal" type="button" aria-label="Close">&times;</button>
+      </div>
+      <form id="visaCheckoutForm" class="modal-body">
+        <div class="alert-box info" id="checkoutSummaryBox" style="margin-bottom:14px;"></div>
+        <div class="form-group">
+          <label for="cardHolderInput">Cardholder Name</label>
+          <input type="text" id="cardHolderInput" required placeholder="Mohamed Ahmed Fouad" />
+        </div>
+        <div class="form-group">
+          <label for="cardNumberInput">Visa Card Number (Demo)</label>
+          <input type="text" id="cardNumberInput" inputmode="numeric" maxlength="19" required placeholder="4532 1111 2222 1234" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="cardExpiryInput">Expiry (MM/YY)</label>
+            <input type="text" id="cardExpiryInput" maxlength="5" required placeholder="12/29" />
+          </div>
+          <div class="form-group">
+            <label for="cardCvvInput">CVV</label>
+            <input type="password" id="cardCvvInput" maxlength="4" required placeholder="123" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary full-width">Pay Course Fee &amp; Enroll</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
